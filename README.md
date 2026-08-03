@@ -102,6 +102,30 @@ present  <fps> | pipeline latency avg <ms> min <ms> max <ms>
 - **Output refresh** is bounded by the monitor (e.g. 400 Hz): every captured frame is presented repeatedly, so motion stays smooth and tear-free.
 - Click-through overlays must go through DWM (DirectComposition); this adds a few ms over a fullscreen-exclusive path but is unavoidable for transparency + click-through.
 
+## Reducing anticheat false-positive risk
+
+This is a plain user-mode overlay — no driver, no injection, no game-memory access, no DMA. It should not be flagged by kernel-level anticheats (e.g. Vanguard scans drivers and PCIe devices; a USB capture card is out of scope). The main theoretical risk is a *window heuristic*: an always-on-top, click-through, fullscreen, captionless window looks like an ESP overlay signature.
+
+Mitigations already applied in the code:
+
+- **Standard version resource + manifest**: the binary embeds proper version info, runs as `asInvoker` (never admin), declares Win10+ support and Per-Monitor V2 DPI. It looks like a normal desktop tool, not a hastily compiled utility.
+- **Neutral window title/class**: `Desktop Overlay Helper` / `DesktopOverlayHelperWindow`.
+- **No admin privileges** requested or needed.
+
+Recommended operational steps:
+
+1. **Sign the binary** — a timestamped Authenticode signature (even a self-signed cert added to the trusted store on your machine) substantially reduces suspicion. Build with:
+   ```
+   cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DSIGNTOOL="C:\Program Files (x86)\Windows Kits\10\bin\<ver>\x64\signtool.exe"
+   cmake --build build --config Release
+   ```
+   (Use your own code-signing cert; self-signed requires installing the cert on the machine that runs the game.)
+2. **Test deliberately before playing ranked** — run the overlay, start a casual match, and watch for warnings/kicks. Every anticheat is a moving black box; only first-hand testing on your account tells you for sure.
+3. **Close it when playing games with strict anticheats** (Valorant, etc.) — a ranked account is not worth the risk. The overlay is only useful when you are not in a competitive match anyway.
+4. **Never rename the exe to anything cheat-like** or bundle it with cheat tools; association with known-cheat binaries is the fastest way to get flagged.
+
+The residual risk is low but never zero. You are responsible for verifying behavior in your own environment.
+
 ## Project structure
 
 ```

@@ -56,13 +56,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     wc.cbSize = sizeof(wc);
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInstance;
-    wc.lpszClassName = L"OverlayCompositor";
+    wc.lpszClassName = L"DesktopOverlayHelperWindow";
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
     RegisterClassExW(&wc);
 
     HWND hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TRANSPARENT |
                                     WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
-                                wc.lpszClassName, L"overlay-compositor",
+                                wc.lpszClassName, L"Desktop Overlay Helper",
                                 WS_POPUP, 0, 0, 320, 240, nullptr, nullptr,
                                 hInstance, nullptr);
     if (!hwnd) {

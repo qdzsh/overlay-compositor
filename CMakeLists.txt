@@ -10,6 +10,9 @@ add_executable(overlay-compositor WIN32
   src/renderer.cpp
 )
 
+configure_file(src/resource.rc.in ${CMAKE_BINARY_DIR}/resource.rc @ONLY)
+target_sources(overlay-compositor PRIVATE ${CMAKE_BINARY_DIR}/resource.rc)
+
 target_compile_definitions(overlay-compositor PRIVATE
   WIN32_LEAN_AND_MEAN
   NOMINMAX
@@ -29,3 +32,13 @@ add_custom_command(TARGET overlay-compositor POST_BUILD
     ${CMAKE_SOURCE_DIR}/src/shaders.hlsl
     $<TARGET_FILE_DIR:overlay-compositor>/shaders.hlsl
 )
+
+set(SIGNTOOL "" CACHE FILEPATH
+  "Optional path to signtool.exe to timestamp-sign the binary after build")
+if(SIGNTOOL)
+  add_custom_command(TARGET overlay-compositor POST_BUILD
+    COMMAND "${SIGNTOOL}" sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256
+            $<TARGET_FILE:overlay-compositor>
+    COMMENT "Signing binary with signtool"
+  )
+endif()
