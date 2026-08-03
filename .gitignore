@@ -1,0 +1,7 @@
+build/
+*.exe
+*.pdb
+*.ilk
+.vs/
+out/
+.DS_Store
