@@ -2,6 +2,10 @@
 
 1 RT_MANIFEST "@CMAKE_SOURCE_DIR@/src/app.manifest"
 
+/* Shader source is embedded so the executable ships as a single self-contained
+   file with no loose shaders.hlsl beside it. */
+SHADERS RCDATA "@CMAKE_SOURCE_DIR@/src/shaders.hlsl"
+
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 1,0,0,0
  PRODUCTVERSION 1,0,0,0

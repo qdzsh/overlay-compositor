@@ -13,9 +13,12 @@
 #include <vector>
 
 struct FrameStore {
-    std::array<std::vector<uint8_t>, 2> bgra;
+    // Holds raw NV12 (Y plane then interleaved UV) when nv12 is set, otherwise
+    // BGRA. NV12 is passed straight to the GPU, which does the colour conversion.
+    std::array<std::vector<uint8_t>, 2> frame;
     UINT32 width = 0;
     UINT32 height = 0;
+    bool nv12 = false;
     std::mutex mtx;
     int writeIdx = 0;
     int64_t captureTick = 0;
@@ -36,7 +39,7 @@ public:
 
 private:
     void run();
-    bool convertNv12(const BYTE* data, size_t len);
+    bool storeNv12(const BYTE* data, size_t len);
     bool convertYuy2(const BYTE* data, size_t len);
 
     FrameStore& store_;
@@ -44,6 +47,7 @@ private:
     Microsoft::WRL::ComPtr<IMFSourceReader> reader_;
     GUID subType_ = {};
     int captureFps_ = 0;
+    bool lastWasDuplicate_ = false;
     std::thread thread_;
     std::atomic<bool> running_{false};
 };

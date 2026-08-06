@@ -27,11 +27,10 @@ target_link_libraries(overlay-compositor PRIVATE
   mfplat mf mfreadwrite mfuuid
 )
 
-add_custom_command(TARGET overlay-compositor POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy
-    ${CMAKE_SOURCE_DIR}/src/shaders.hlsl
-    $<TARGET_FILE_DIR:overlay-compositor>/shaders.hlsl
-)
+# shaders.hlsl is embedded into the executable as an RCDATA resource (see
+# resource.rc.in), so nothing needs to be copied next to the binary.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  ${CMAKE_SOURCE_DIR}/src/shaders.hlsl)
 
 set(SIGNTOOL "" CACHE FILEPATH
   "Optional path to signtool.exe to timestamp-sign the binary after build")

@@ -6,6 +6,8 @@
 #include <dcomp.h>
 #include <wrl/client.h>
 
+// Must mirror the shader's cbuffer exactly (float4 blackKey; float4 extra;) and
+// stay a multiple of 16 bytes, or CreateBuffer rejects it with E_INVALIDARG.
 struct ChromaCB {
     float blackThreshold = 0.01f;
     float blackSoftness = 0.01f;
@@ -15,8 +17,8 @@ struct ChromaCB {
     float pad2 = 0.0f;
     float pad3 = 0.0f;
     float pad4 = 0.0f;
-    float pad5 = 0.0f;
 };
+static_assert(sizeof(ChromaCB) % 16 == 0, "constant buffer must be 16-byte aligned");
 
 class Renderer {
 public:
@@ -42,8 +44,14 @@ private:
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vs_;
     Microsoft::WRL::ComPtr<ID3D11PixelShader> ps_;
     Microsoft::WRL::ComPtr<ID3D11Buffer> cb_;
+    // BGRA path (YUY2 sources)
     Microsoft::WRL::ComPtr<ID3D11Texture2D> srcTex_;
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv_;
+    // NV12 path: planes uploaded separately, converted in the pixel shader
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> texY_;
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> texUV_;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srvY_;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srvUV_;
     ChromaCB chroma_;
     UINT width_ = 0;
     UINT height_ = 0;
